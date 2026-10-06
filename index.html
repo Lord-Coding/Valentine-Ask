@@ -18,28 +18,10 @@
     <!-- Floating hearts particles layer (behind everything, non-interactive) -->
     <div id="particles-layer" aria-hidden="true"></div>
 
-    <!-- Persistent top-right control bar: mute, theme light/dark, bg theme, language -->
-    <div id="top-controls">
-      <button id="mute-toggle" type="button" aria-label="Couper le son"><span aria-hidden="true">🔊</span></button>
-      <button id="dark-toggle" type="button" aria-label="Activer le mode sombre"><span aria-hidden="true">🌙</span></button>
-      <button id="bg-theme-toggle" type="button" aria-label="Changer le fond : Pastel"><span aria-hidden="true">🎨</span></button>
-      <div id="lang-switcher" role="group" aria-label="Choisir la langue">
-        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true">FR</button>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ES</button>
-      </div>
-    </div>
-
+    <!-- Countdown (top-right, standalone) -->
     <div id="countdown" aria-live="polite">
       <span id="countdown-label">Saint-Valentin dans :</span>
       <span id="countdown-value">--j --h --m --s</span>
-    </div>
-
-    <!-- Recipient name capture (item 28), shown above the envelope, discreet -->
-    <div id="name-capture">
-      <label for="recipient-name-input" id="name-capture-label">Pour qui est cette lettre ?</label>
-      <input type="text" id="recipient-name-input" maxlength="40" autocomplete="off" />
-      <button type="button" id="name-capture-submit">Valider</button>
     </div>
 
     <!-- Envelope Screen -->
@@ -57,27 +39,14 @@
 
         <div class="buttons" id="letter-buttons">
           <img src="assets/yes.png" class="btn yes-btn" alt="" role="button" tabindex="0" aria-label="Répondre Oui" />
-
           <div class="no-wrapper">
             <img src="assets/no.png" class="btn no-btn" alt="" role="button" tabindex="0" aria-label="Répondre Non" />
           </div>
-
-          <!-- April Fools extra buttons: hidden unless ?mode=fools -->
-          <div id="fools-buttons" hidden>
-            <img src="assets/no.png" class="btn fools-btn" data-fools-id="maybe" alt="" role="button" tabindex="0" aria-label="Répondre Peut-être" />
-            <img src="assets/no.png" class="btn fools-btn" data-fools-id="cat" alt="" role="button" tabindex="0" aria-label="Demander au chat" />
-          </div>
         </div>
 
-        <p id="dodge-message" class="dodge-message" aria-live="polite"></p>
-
         <p id="final-text" class="final-text" style="display: none" aria-live="polite">
-          <strong id="final-text-strong">Valentine Date:</strong> <span id="final-text-body">Meow 🥰😘😍!</span>
+          <span id="final-text-body">Meow 🥰😘😍!</span>
           <span id="final-romantic-line"></span>
-          <span class="date-picker-row">
-            <label for="date-picker" id="date-picker-label">Choisis une date pour notre rendez-vous :</label>
-            <input type="date" id="date-picker" />
-          </span>
           <button type="button" id="share-btn">Partager</button>
           <span id="share-confirmation" role="status" aria-live="polite"></span>
         </p>
@@ -86,6 +55,9 @@
         <div id="confetti-layer" aria-hidden="true"></div>
       </div>
     </div>
+
+    <!-- Dodge message — outside the card, visible over everything -->
+    <p id="dodge-message" class="dodge-message" aria-live="polite"></p>
 
     <script src="translations.js"></script>
     <script src="audio.js"></script>

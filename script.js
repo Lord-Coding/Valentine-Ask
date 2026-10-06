@@ -19,18 +19,10 @@ const finalTextEl     = document.getElementById("final-text");
 const finalRomanticLineEl = document.getElementById("final-romantic-line");
 const letterCat       = document.getElementById("letter-cat");
 const letterTitle     = document.getElementById("letter-title");
-const shareBtn        = document.getElementById("share-btn");
+const shareBtn            = document.getElementById("share-btn");
 const shareConfirmationEl = document.getElementById("share-confirmation");
 const countdownValueEl    = document.getElementById("countdown-value");
 const countdownLabelEl    = document.getElementById("countdown-label");
-const muteToggle      = document.getElementById("mute-toggle");
-const darkToggle      = document.getElementById("dark-toggle");
-const bgThemeToggle   = document.getElementById("bg-theme-toggle");
-const nameCaptureInput    = document.getElementById("recipient-name-input");
-const nameCaptureSubmitBtn = document.getElementById("name-capture-submit");
-const nameCaptureLabel = document.getElementById("name-capture-label");
-const datePicker      = document.getElementById("date-picker");
-const datePickerLabel = document.getElementById("date-picker-label");
 
 // ─── Module-level state ───────────────────────────────────────────────────────
 
@@ -69,96 +61,45 @@ function safeLocalStorageSet(key, value) {
   } catch (_) { /* silently ignore */ }
 }
 
-// ─── Theme initialisation ─────────────────────────────────────────────────────
+// ─── Theme / Lang init (minimal — no UI toggles) ─────────────────────────────
 
-/**
- * Reads the persisted dark-mode preference and applies data-theme on <html>
- * before any user interaction, avoiding a dark-mode flash.
- * @returns {void}
- */
+/** Applique le thème persisté sans bouton UI. */
 function initTheme() {
-  const dark = safeLocalStorageGet("valentineAsk.darkMode", "false") === "true";
-  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-  if (darkToggle) {
-    const dict = TRANSLATIONS[getCurrentLang()];
-    if (dark) {
-      darkToggle.querySelector("span").textContent = "☀️";
-      darkToggle.setAttribute("aria-label", dict.darkAriaOff);
-    } else {
-      darkToggle.querySelector("span").textContent = "🌙";
-      darkToggle.setAttribute("aria-label", dict.darkAriaOn);
-    }
-  }
+  // keep data-theme="light" — dark mode toggle removed
 }
 
-/**
- * Reads the persisted background theme and applies the matching bg-* class
- * on <body>. Defaults to bg-classic if nothing is stored.
- * @returns {void}
- */
+/** Applique le thème de fond (bg-classic par défaut). */
 function initBgTheme() {
-  const bgThemes = ["classic", "pastel", "night", "spring"];
-  const stored = safeLocalStorageGet("valentineAsk.bgTheme", "classic");
-  const theme = bgThemes.includes(stored) ? stored : "classic";
-  bgThemes.forEach(t => document.body.classList.remove("bg-" + t));
-  document.body.classList.add("bg-" + theme);
-  // Update aria-label on toggle to show what the NEXT theme will be
-  if (bgThemeToggle) {
-    const lang = getCurrentLang();
-    const dict = TRANSLATIONS[lang];
-    const nextIdx = (bgThemes.indexOf(theme) + 1) % bgThemes.length;
-    const nextThemeName = dict.bgThemeNames[bgThemes[nextIdx]];
-    bgThemeToggle.setAttribute("aria-label", dict.bgThemeAria.replace("{theme}", nextThemeName));
-  }
+  document.body.classList.add("bg-classic");
 }
 
 /**
  * Reads the persisted language and calls applyTranslations() with it.
- * This is the single bootstrap entry-point for language, which indirectly
- * calls initRecipientName() via applyTranslations() as its final step.
  * @returns {void}
  */
 function initLang() {
   const lang = getCurrentLang();
-  // Update aria-pressed state on language buttons
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
-  });
   applyTranslations(lang);
 }
 
 /**
- * Reads the persisted mute state, calls setMuted() in audio.js, and updates
- * the mute toggle button icon and aria-label accordingly.
+ * Reads the persisted mute state and applies it silently (no UI button).
  * @returns {void}
  */
 function initMute() {
   const muted = safeLocalStorageGet("valentineAsk.muted", "false") === "true";
   setMuted(muted);
-  if (muteToggle) {
-    muteToggle.setAttribute("data-muted", muted ? "true" : "false");
-    const dict = TRANSLATIONS[getCurrentLang()];
-    muteToggle.querySelector("span").textContent = muted ? "🔇" : "🔊";
-    muteToggle.setAttribute("aria-label", muted ? dict.muteAriaOff : dict.muteAriaOn);
-  }
 }
 
 /**
- * Resolves the recipient name using the priority:
- *   1. URL ?to= parameter
- *   2. Stored valentineAsk.recipientName in localStorage
- *   3. No name → generic title
+ * Resolves the recipient name from the URL ?to= parameter only.
  * Updates #letter-title via textContent only, never innerHTML.
- * This is the single owner of #letter-title writes.
- * NEVER called directly at bootstrap — only called by applyTranslations()
- * (and therefore indirectly by initLang/handleLangSwitch) and by
- * handleNameCaptureSubmit() for immediate post-submit feedback.
+ * Called by applyTranslations() as its final step.
  * @returns {void}
  */
 function initRecipientName() {
   const fromUrl = new URLSearchParams(window.location.search).get("to");
-  const fromStorage = safeLocalStorageGet("valentineAsk.recipientName", null);
-  const resolvedName = (fromUrl && fromUrl.trim()) || fromStorage || null;
+  const resolvedName = (fromUrl && fromUrl.trim()) || null;
   const lang = getCurrentLang();
   const dict = TRANSLATIONS[lang];
   if (letterTitle) {
@@ -267,22 +208,31 @@ function applyYesScale() {
 }
 
 /**
- * Groups the "no" button dodge logic: randomly repositions .no-btn within a
- * fixed 200px radius (unchanged from original behavior), increments the dodge
- * counter, writes the matching escalating message into #dodge-message via
- * textContent, and grows .yes-btn by a small cumulative increment (+0.15 scale).
- * Called from both mouseover and keydown (Enter/Space) on .no-btn.
+ * Groups the "no" button dodge logic: repositions .no-btn to a random spot
+ * guaranteed to stay fully within the viewport, increments the dodge counter,
+ * writes the matching escalating message, and slightly grows .yes-btn.
  * @returns {void}
  */
 function handleNoDodge() {
   if (!noBtn) return;
-  const distance = 200;
-  const angle = Math.random() * Math.PI * 2;
-  const moveX = Math.cos(angle) * distance;
-  const moveY = Math.sin(angle) * distance;
 
-  noBtn.style.transition = "transform 0.3s ease";
-  noBtn.style.transform = "translate(" + moveX + "px, " + moveY + "px)";
+  const btnW = noBtn.offsetWidth  || 100;
+  const btnH = noBtn.offsetHeight || 50;
+  const margin = 16; // breathing room from viewport edges
+
+  // Pick a random position anywhere in the viewport (fixed coords)
+  const maxX = window.innerWidth  - btnW - margin;
+  const maxY = window.innerHeight - btnH - margin;
+  const targetX = margin + Math.random() * maxX;
+  const targetY = margin + Math.random() * maxY;
+
+  // Switch to fixed positioning on first dodge so it escapes the card
+  noBtn.style.position   = "fixed";
+  noBtn.style.left       = targetX + "px";
+  noBtn.style.top        = targetY + "px";
+  noBtn.style.transition = "left 0.3s ease, top 0.3s ease";
+  noBtn.style.transform  = "none";
+  noBtn.style.zIndex     = "30";
 
   dodgeCount += 1;
   const dict = TRANSLATIONS[getCurrentLang()];
@@ -320,14 +270,11 @@ function handleNoClick() {
 function handleYesActivate() {
   const dict = TRANSLATIONS[getCurrentLang()];
   const fromUrl = new URLSearchParams(window.location.search).get("to");
-  const fromStorage = safeLocalStorageGet("valentineAsk.recipientName", null);
-  const resolvedName = (fromUrl && fromUrl.trim()) || fromStorage || null;
+  const resolvedName = (fromUrl && fromUrl.trim()) || null;
 
   if (letterTitle) {
-    if (resolvedName) {
-      letterTitle.textContent = dict.yippeeWithName
-        ? dict.yippeeWithName.replace("{name}", resolvedName)
-        : dict.yippee;
+    if (resolvedName && dict.yippeeWithName) {
+      letterTitle.textContent = dict.yippeeWithName.replace("{name}", resolvedName);
     } else {
       letterTitle.textContent = dict.yippee;
     }
@@ -341,17 +288,13 @@ function handleYesActivate() {
   const letterButtons = document.getElementById("letter-buttons");
   if (letterButtons) letterButtons.style.display = "none";
 
-  if (finalTextEl) finalTextEl.style.display = "block";
-
-  const finalTextStrong = document.getElementById("final-text-strong");
-  if (finalTextStrong) finalTextStrong.textContent = dict.finalLabel;
+  if (finalTextEl) finalTextEl.style.display = "flex";
 
   const finalTextBody = document.getElementById("final-text-body");
   if (finalTextBody) finalTextBody.textContent = dict.finalBody;
 
   if (finalRomanticLineEl) finalRomanticLineEl.textContent = dict.finalRomanticLine;
 
-  if (datePickerLabel) datePickerLabel.textContent = dict.datePickerLabel;
   if (shareBtn) shareBtn.textContent = dict.shareBtn;
 
   playTriumph();
@@ -385,101 +328,16 @@ function handleShareClick() {
   }
 }
 
-// ─── Language / theme controls ────────────────────────────────────────────────
+// ─── Language / theme controls (retained for URL ?to= personalization) ────────
 
 /**
- * Handles a language switch: persists the choice, updates aria-pressed on
- * all .lang-btn elements, and calls applyTranslations() to re-render the page.
- * @param {"fr"|"en"|"es"} lang - the language code to activate
+ * Handles a language switch: persists the choice and re-renders the page.
+ * @param {"fr"|"en"|"es"} lang
  * @returns {void}
  */
 function handleLangSwitch(lang) {
   safeLocalStorageSet("valentineAsk.lang", lang);
-  document.querySelectorAll(".lang-btn").forEach(btn => {
-    btn.setAttribute("aria-pressed", btn.dataset.lang === lang ? "true" : "false");
-  });
   applyTranslations(lang);
-}
-
-/**
- * Cycles the background theme on <body> through classic→pastel→night→spring
- * →classic, persists the choice, and updates the toggle aria-label to show
- * the name of the NEXT theme in the cycle.
- * @returns {void}
- */
-function handleBgThemeToggle() {
-  const bgThemes = ["classic", "pastel", "night", "spring"];
-  const current = bgThemes.find(t => document.body.classList.contains("bg-" + t)) || "classic";
-  const nextIdx = (bgThemes.indexOf(current) + 1) % bgThemes.length;
-  const next = bgThemes[nextIdx];
-
-  bgThemes.forEach(t => document.body.classList.remove("bg-" + t));
-  document.body.classList.add("bg-" + next);
-  safeLocalStorageSet("valentineAsk.bgTheme", next);
-
-  if (bgThemeToggle) {
-    const dict = TRANSLATIONS[getCurrentLang()];
-    const afterNextIdx = (nextIdx + 1) % bgThemes.length;
-    const afterNextName = dict.bgThemeNames[bgThemes[afterNextIdx]];
-    bgThemeToggle.setAttribute("aria-label", dict.bgThemeAria.replace("{theme}", afterNextName));
-  }
-}
-
-/**
- * Toggles dark/light mode on <html data-theme>, persists the choice, and
- * updates the toggle button icon and aria-label.
- * @returns {void}
- */
-function handleDarkToggle() {
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  const newTheme = isDark ? "light" : "dark";
-  document.documentElement.setAttribute("data-theme", newTheme);
-  safeLocalStorageSet("valentineAsk.darkMode", newTheme === "dark" ? "true" : "false");
-
-  if (darkToggle) {
-    const dict = TRANSLATIONS[getCurrentLang()];
-    if (newTheme === "dark") {
-      darkToggle.querySelector("span").textContent = "☀️";
-      darkToggle.setAttribute("aria-label", dict.darkAriaOff);
-    } else {
-      darkToggle.querySelector("span").textContent = "🌙";
-      darkToggle.setAttribute("aria-label", dict.darkAriaOn);
-    }
-  }
-}
-
-/**
- * Toggles the mute state, persists the choice, updates the toggle button
- * icon and aria-label, and informs audio.js via setMuted().
- * @returns {void}
- */
-function handleMuteToggle() {
-  const isMutedNow = muteToggle && muteToggle.getAttribute("data-muted") === "true";
-  const next = !isMutedNow;
-  setMuted(next);
-  safeLocalStorageSet("valentineAsk.muted", next ? "true" : "false");
-
-  if (muteToggle) {
-    muteToggle.setAttribute("data-muted", next ? "true" : "false");
-    const dict = TRANSLATIONS[getCurrentLang()];
-    muteToggle.querySelector("span").textContent = next ? "🔇" : "🔊";
-    muteToggle.setAttribute("aria-label", next ? dict.muteAriaOff : dict.muteAriaOn);
-  }
-}
-
-/**
- * Handles the name capture form submission: reads and trims the input value,
- * persists it if non-empty, and calls initRecipientName() for immediate
- * visual feedback without waiting for a language switch.
- * @returns {void}
- */
-function handleNameCaptureSubmit() {
-  if (!nameCaptureInput) return;
-  const value = nameCaptureInput.value.trim();
-  if (value) {
-    safeLocalStorageSet("valentineAsk.recipientName", value);
-  }
-  initRecipientName();
 }
 
 // ─── Bootstrap ────────────────────────────────────────────────────────────────
@@ -487,22 +345,18 @@ function handleNameCaptureSubmit() {
 /**
  * Runs the full page bootstrap in this exact order:
  * - initTheme() first, to avoid a dark-mode flash.
- * - initBgTheme() second, applies bg-* class to body.
- * - initLang() third, calls applyTranslations() → initRecipientName()
- *   (single path for #letter-title at bootstrap, avoids language flash).
+ * - initBgTheme() applies bg-* class to body.
+ * - initLang() calls applyTranslations() → initRecipientName().
  * - initMute() applies persisted mute state.
- * - initFoolsMode() (from effects.js) runs after initLang() so fools
- *   buttons get the correct language if shown.
- * - startParticles() (from effects.js) begins floating heart particles.
+ * - startParticles() begins floating heart particles.
  * - initCountdown() starts the countdown timer.
  * @returns {void}
  */
 function bootstrap() {
   initTheme();
   initBgTheme();
-  initLang();         // calls applyTranslations(lang) → initRecipientName()
+  initLang();
   initMute();
-  initFoolsMode();    // after initLang: fools buttons get correct language
   startParticles();
   initCountdown();
 }
@@ -543,21 +397,8 @@ if (noBtn) {
   });
 }
 
-// Controls
-if (muteToggle) muteToggle.addEventListener("click", handleMuteToggle);
-if (darkToggle) darkToggle.addEventListener("click", handleDarkToggle);
-if (bgThemeToggle) bgThemeToggle.addEventListener("click", handleBgThemeToggle);
-
-// Language switcher
-document.querySelectorAll(".lang-btn").forEach(btn => {
-  btn.addEventListener("click", () => handleLangSwitch(btn.dataset.lang));
-});
-
 // Share button
 if (shareBtn) shareBtn.addEventListener("click", handleShareClick);
-
-// Name capture submit
-if (nameCaptureSubmitBtn) nameCaptureSubmitBtn.addEventListener("click", handleNameCaptureSubmit);
 
 // Cleanup on page unload
 window.addEventListener("pagehide", clearCountdownInterval);

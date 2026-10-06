@@ -1,27 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════════
-   CSS Custom Properties — light / dark themes
+   CSS Custom Properties
    ═══════════════════════════════════════════════════════════════════ */
 :root {
-    --color-bg-overlay: transparent;
     --color-text: #3a2a2a;
     --color-window-tint: rgba(255, 240, 240, 0.5);
     --color-accent: #e0607a;
     --color-controls-bg: rgba(255, 255, 255, 0.75);
     --color-controls-text: #3a2a2a;
-    --cursor-heart: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="%23e0607a" d="M12 21s-7.5-4.6-10-9.3C.5 8.6 2 5 5.5 5c2 0 3.3 1.1 4 2.1C10.2 6.1 11.5 5 13.5 5 17 5 18.5 8.6 17 11.7 14.5 16.4 12 21 12 21z"/></svg>') 12 12, auto;
-}
-
-[data-theme="dark"] {
-    --color-bg-overlay: rgba(10, 8, 20, 0.55);
-    --color-text: #f3e9f3;
-    --color-window-tint: rgba(40, 20, 35, 0.65);
-    --color-accent: #ff8fab;
-    --color-controls-bg: rgba(20, 15, 30, 0.75);
-    --color-controls-text: #f3e9f3;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Body — base + dark-mode overlay pseudo-element
+   Body
    ═══════════════════════════════════════════════════════════════════ */
 body {
     margin: 0;
@@ -33,38 +22,11 @@ body {
     background-size: cover;
     background-position: center;
     font-family: "Pixelify Sans", sans-serif;
-    cursor: var(--cursor-heart);
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: var(--color-bg-overlay);
-    pointer-events: none;
-    z-index: 0;
-    transition: background 0.3s ease;
+    overflow: hidden; /* empêche les scrollbars quand le No se déplace */
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Background theme filter classes (item 15)
-   ═══════════════════════════════════════════════════════════════════ */
-body.bg-classic { filter: none; }
-
-body.bg-pastel {
-    filter: saturate(0.75) brightness(1.08) hue-rotate(-8deg);
-}
-
-body.bg-night {
-    filter: brightness(0.45) saturate(0.9) hue-rotate(200deg);
-}
-
-body.bg-spring {
-    filter: saturate(1.25) hue-rotate(25deg) brightness(1.03);
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   Floating heart particles (item 16)
+   Floating heart particles
    ═══════════════════════════════════════════════════════════════════ */
 #particles-layer {
     position: fixed;
@@ -92,7 +54,7 @@ body.bg-spring {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Confetti burst layer (item 7)
+   Confetti burst layer
    ═══════════════════════════════════════════════════════════════════ */
 #confetti-layer {
     position: absolute;
@@ -126,43 +88,11 @@ body.bg-spring {
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Top controls bar (mute / dark / bg-theme / lang)
-   ═══════════════════════════════════════════════════════════════════ */
-#top-controls {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 10;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-#top-controls button {
-    background: var(--color-controls-bg);
-    color: var(--color-controls-text);
-    border: 1px solid var(--color-accent);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-family: inherit;
-    cursor: pointer;
-    font-size: clamp(14px, 2vw, 18px);
-}
-
-#lang-switcher { display: flex; gap: 4px; }
-
-.lang-btn[aria-pressed="true"] {
-    background: var(--color-accent);
-    color: #fff;
-}
-
-/* ═══════════════════════════════════════════════════════════════════
-   Countdown widget
+   Countdown widget (top-right)
    ═══════════════════════════════════════════════════════════════════ */
 #countdown {
     position: fixed;
-    top: 56px;
+    top: 12px;
     right: 12px;
     z-index: 10;
     background: var(--color-controls-bg);
@@ -171,27 +101,8 @@ body.bg-spring {
     padding: 6px 10px;
     font-size: clamp(11px, 1.8vw, 14px);
     text-align: right;
+    pointer-events: none;
 }
-
-/* ═══════════════════════════════════════════════════════════════════
-   Name capture widget
-   ═══════════════════════════════════════════════════════════════════ */
-#name-capture {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 10;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    font-size: clamp(11px, 1.6vw, 13px);
-    background: var(--color-controls-bg);
-    padding: 6px 8px;
-    border-radius: 8px;
-}
-
-#name-capture-label { color: var(--color-controls-text); }
-#name-capture input { width: 110px; font-family: inherit; }
 
 /* ═══════════════════════════════════════════════════════════════════
    Envelope Screen
@@ -204,7 +115,6 @@ body.bg-spring {
     z-index: 2;
 }
 
-/* Envelope text styling (item 13) */
 #envelope-text {
     font-family: "Aldrich", sans-serif;
     color: var(--color-accent);
@@ -232,7 +142,6 @@ body.bg-spring {
     cursor: pointer;
 }
 
-/* 3D flip animation on envelope open (item 14) */
 #envelope.flipping {
     animation: envelope-flip 0.6s ease-in-out forwards;
 }
@@ -256,29 +165,25 @@ body.bg-spring {
 }
 
 .letter-window {
-    /* Mobile first: nearly full width */
-    width: 90vw;
-    max-width: 480px;
-    aspect-ratio: 3 / 2;
-    padding: 20px 20px 0 20px;
-    padding-top: clamp(60px, 18vw, 180px);
+    /* Compact pour laisser de la place au No autour */
+    width: min(420px, 80vw);
+    /* Pas d'aspect-ratio fixe — la hauteur s'adapte au contenu */
+    padding: clamp(38px, 9vw, 80px) clamp(16px, 4vw, 28px) clamp(16px, 4vw, 28px);
 
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     text-align: center;
 
     background-image: url("assets/window.png");
-    background-size: contain;
+    background-size: 100% 100%; /* remplit exactement le card */
     background-repeat: no-repeat;
     background-position: center;
 
     border-radius: 12px;
-    gap: 4px;
-
-    /* needed for #confetti-layer (absolute) to scope to this element */
-    position: relative;
+    gap: 8px;
+    position: relative; /* pour #confetti-layer */
 
     transform: scale(1.2);
     opacity: 0;
@@ -290,63 +195,54 @@ body.bg-spring {
     opacity: 1;
 }
 
-/* ── PC / large screens ── */
-@media (min-width: 768px) {
+/* ── Tablette ── */
+@media (min-width: 600px) {
     .letter-window {
-        max-width: 700px;
-        padding-top: clamp(100px, 14vw, 200px);
-        gap: 8px;
+        width: min(460px, 58vw);
+        padding: clamp(44px, 8vw, 86px) clamp(18px, 3vw, 30px) clamp(18px, 3vw, 30px);
     }
 
-    h1 {
-        font-size: clamp(20px, 2.5vw, 36px);
-    }
-
-    .cat {
-        width: clamp(160px, 18vw, 280px);
-    }
-
-    .btn {
-        width: clamp(80px, 9vw, 140px);
-    }
-
-    .yes-btn,
-    .no-btn {
-        width: clamp(80px, 9vw, 140px);
-    }
+    .cat { width: clamp(110px, 12vw, 170px); }
+    .btn, .yes-btn, .no-btn { width: clamp(70px, 7vw, 110px); }
 }
 
-@media (min-width: 1200px) {
+/* ── PC ── */
+@media (min-width: 1024px) {
     .letter-window {
-        max-width: 860px;
-        padding-top: clamp(140px, 12vw, 240px);
+        width: min(480px, 38vw);
+        padding: clamp(50px, 7vw, 90px) clamp(20px, 2.5vw, 32px) clamp(20px, 2.5vw, 32px);
     }
 }
 
 h1 {
-    font-size: clamp(16px, 4vw, 30px);
+    /* Lisible et contenu dans le card */
+    font-size: clamp(18px, 3.8vw, 32px);
     margin: 0;
     color: var(--color-text);
+    line-height: 1.25;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
 }
 
 p {
-    font-size: clamp(20px, 5vw, 40px);
+    font-size: clamp(18px, 5vw, 36px);
     font-weight: bold;
     margin: 0;
 }
 
 /* Cat */
 .cat {
-    width: clamp(120px, 28vw, 250px);
-    margin: 6px 0;
+    width: clamp(80px, 20vw, 160px);
+    margin: 2px 0;
     transition: width 0.4s ease;
 }
 
 .letter-window.final .cat {
-    width: clamp(100px, 20vw, 180px);
+    width: clamp(70px, 15vw, 130px);
 }
 
-/* Buttons container */
+/* Buttons */
 .buttons {
     display: flex;
     justify-content: center;
@@ -359,7 +255,7 @@ p {
 }
 
 .btn {
-    width: clamp(70px, 18vw, 120px);
+    width: clamp(60px, 16vw, 110px);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -367,7 +263,7 @@ p {
 
 .yes-btn,
 .no-btn {
-    width: clamp(70px, 18vw, 120px);
+    width: clamp(60px, 16vw, 110px);
     height: auto;
     display: inline-block;
 }
@@ -382,37 +278,49 @@ p {
 .no-btn {
     z-index: 1;
     position: relative;
-    transition: transform 0.15s ease;
+    transition: transform 0.3s ease;
     cursor: default;
 }
 
-/* Fools buttons layout */
-#fools-buttons {
-    display: flex;
-    gap: clamp(8px, 2vw, 16px);
-}
-
-/* Dodge message */
+/* ═══════════════════════════════════════════════════════════════════
+   Dodge message — EN DEHORS du card, centré en bas de l'écran
+   ═══════════════════════════════════════════════════════════════════ */
 .dodge-message {
-    font-size: clamp(12px, 2.5vw, 18px);
-    color: var(--color-accent);
-    min-height: 1.4em;
+    position: fixed;
+    bottom: clamp(20px, 5vh, 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: clamp(18px, 3.5vw, 30px);
+    color: #1a1a1a;
     font-weight: bold;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+    pointer-events: none;
+    white-space: nowrap;
+    margin: 0;
+    min-height: 1.4em;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Final state text (item 18)
+   Final state text
    ═══════════════════════════════════════════════════════════════════ */
 .final-text {
-    font-size: clamp(14px, 2.5vw, 22px);
-    line-height: 1.4;
+    font-size: clamp(13px, 2.2vw, 20px);
+    line-height: 1.5;
     text-align: center;
-    display: inline-block;
-    padding: 10px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
     background-color: var(--color-window-tint);
     border-radius: 12px;
     color: var(--color-text);
     animation: final-pulse 2.4s ease-in-out infinite;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 @keyframes final-pulse {
@@ -421,69 +329,51 @@ p {
 }
 
 #final-romantic-line {
-    display: block;
-    margin-top: 6px;
     font-style: italic;
-}
-
-.date-picker-row {
-    display: block;
-    margin-top: 10px;
+    font-size: 0.9em;
 }
 
 #share-btn {
-    display: block;
-    margin: 10px auto 0;
     font-family: inherit;
     cursor: pointer;
     background: var(--color-controls-bg);
     color: var(--color-controls-text);
     border: 1px solid var(--color-accent);
     border-radius: 8px;
-    padding: 6px 16px;
-    font-size: clamp(12px, 1.8vw, 16px);
+    padding: 5px 14px;
+    font-size: clamp(11px, 1.6vw, 15px);
 }
 
 #share-confirmation {
-    display: block;
-    margin-top: 6px;
-    font-size: 0.85em;
+    font-size: 0.8em;
     color: var(--color-accent);
+    min-height: 1em;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Focus visible rules (accessibility, AC-15)
+   Focus visible
    ═══════════════════════════════════════════════════════════════════ */
 #envelope-container:focus-visible,
 .yes-btn:focus-visible,
 .no-btn:focus-visible,
-#top-controls button:focus-visible,
-.lang-btn:focus-visible,
-#share-btn:focus-visible,
-.fools-btn:focus-visible {
+#share-btn:focus-visible {
     outline: 3px solid var(--color-accent);
     outline-offset: 3px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
-   Mobile small screen adjustments (max-width: 480px)
+   Mobile ajustements
    ═══════════════════════════════════════════════════════════════════ */
 @media (max-width: 480px) {
-    #top-controls {
+    #countdown {
         top: 6px;
         right: 6px;
-        gap: 4px;
+        font-size: 10px;
+        padding: 4px 8px;
     }
 
-    #countdown {
-        top: auto;
-        bottom: 6px;
-        right: 6px;
-    }
-
-    #name-capture {
-        position: static;
-        margin: 6px auto 0;
-        width: fit-content;
+    .dodge-message {
+        bottom: 12px;
+        font-size: clamp(15px, 5vw, 22px);
     }
 }
