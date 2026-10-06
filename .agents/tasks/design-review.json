@@ -1,0 +1,94 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "HIGH",
+      "title": "EN/ES translation dictionaries are placeholders, not content",
+      "location": "design.md §5.1 (TRANSLATIONS object, en/es entries)",
+      "problem": "The en and es dictionary entries are written as `/* same keys, English values */` and `/* same keys, Spanish values */` comments instead of actual translated strings. This leaves every AC-67/AC-27 string (dodge messages, fools messages, aria-labels, bg theme names, countdown units) undefined for 2 of the 3 required languages.",
+      "fix": "Spell out full en and es objects with the same keys as fr, including all dodgeMessages entries, bgThemeNames, countdownUnit, and the fools* strings."
+    },
+    {
+      "id": 2,
+      "severity": "HIGH",
+      "title": "Bootstrap/init call order is never specified",
+      "location": "design.md §6.1 (function table), §3 (theme flash prose)",
+      "problem": "initTheme/initBgTheme/initLang/initRecipientName/initMute/initFoolsMode/initCountdown are listed with responsibilities but no concrete ordered bootstrap sequence is shown. This leaves unresolved whether applyTranslations (via initLang) runs before initFoolsMode unhides the fools buttons, and whether initRecipientName runs before or after initLang, both of which affect correctness of AC-69/AC-72/AC-79.",
+      "fix": "Add an explicit ordered bootstrap block (e.g. initTheme(); initBgTheme(); initLang(); initMute(); initFoolsMode(); initCountdown();) and state which function is the single owner of writing #letter-title."
+    },
+    {
+      "id": 3,
+      "severity": "HIGH",
+      "title": "Contradiction: who writes #letter-title — applyTranslations() or initRecipientName()?",
+      "location": "design.md §5.2 vs §6.1/§12",
+      "problem": "§5.2 claims applyTranslations() itself re-resolves and writes the name-aware title. §6.1/§12 define a separate initRecipientName() that does this independently, and handleLangSwitch() is only shown calling applyTranslations(), not initRecipientName(), creating ambiguity about whether a language switch re-renders the personalized title (AC-72).",
+      "fix": "Pick one owner: have applyTranslations(lang) call initRecipientName() internally as its last step, and update both sections to say so consistently."
+    },
+    {
+      "id": 4,
+      "severity": "HIGH",
+      "title": "yes-btn cumulative scale math unspecified for the dodge-growth (+0.15) path",
+      "location": "design.md §6.1 (handleNoDodge row), compare current script.js click handler",
+      "problem": "The existing click handler branches on yesBtn.style.position ('fixed' vs not) to decide whether to prefix the transform with translate(-50%,-50%). The design never shows the equivalent branching logic for the new +0.15 hover-dodge growth, risking a visual jump or the two growth mechanisms overwriting each other's transform instead of summing, violating AC-32.",
+      "fix": "Show handleNoDodge()'s exact transform-update code, branching on yesBtn.style.position the same way the existing click handler does, operating on a single shared yesScale variable."
+    },
+    {
+      "id": 5,
+      "severity": "MEDIUM",
+      "title": "Favicon SVG-only cross-browser fallback not addressed",
+      "location": "design.md §13",
+      "problem": "AC-5 permits the SVG-file approach chosen, but NFR-5/AC-8 require Safari support, and older Safari versions have inconsistent SVG favicon rendering. The design doesn't state whether this is an accepted risk or needs a fallback.",
+      "fix": "Add one sentence explicitly accepting SVG-only (favicon is cosmetic, page still works) or specify a fallback <link rel=\"icon\"> with a data URI."
+    },
+    {
+      "id": 6,
+      "severity": "MEDIUM",
+      "title": "getNextValentineDate() logic is convoluted and only correct by accident of a fallback check",
+      "location": "design.md §11",
+      "problem": "The two-ternary year computation is hard to verify by inspection; it only produces the correct next-year rollover for same-day-after-Feb-14 cases because of the second ternary's fallback, not because the first expression intends it. This is the only correctness guarantee offered for AC-73's day-level accuracy.",
+      "fix": "Simplify to a single candidate computed from current year, roll to +1 year if candidate <= now, as shown in the review doc finding 6."
+    },
+    {
+      "id": 7,
+      "severity": "MEDIUM",
+      "title": "April Fools button alt text hardcoded in English, never localized or wired to translations",
+      "location": "design.md §3 (fools-buttons HTML), §5.1 (dictionary)",
+      "problem": "alt=\"Maybe\"/alt=\"Ask the cat\" are hardcoded English and not listed among translation targets in §5, inconsistent with the French-default aria-labels on the same elements and with AC-69's full coverage requirement.",
+      "fix": "Set alt=\"\" on fools <img> elements since aria-label already supplies the accessible name, or add dictionary keys and wire them through applyTranslations()."
+    },
+    {
+      "id": 8,
+      "severity": "MEDIUM",
+      "title": "yes-btn/no-btn/fools images keep non-empty English alt alongside localized aria-label with no reconciliation rule",
+      "location": "design.md §3",
+      "problem": "alt=\"Yes\"/alt=\"No\" remain hardcoded English while aria-label is localized per language; applyTranslations() is only specified to update aria-label, not alt, leaving a latent inconsistency across assistive tech implementations.",
+      "fix": "State explicitly that alt is set to \"\" (decorative) on these elements since aria-label fully provides the accessible name across all languages."
+    },
+    {
+      "id": 9,
+      "severity": "MEDIUM",
+      "title": "Pre-interaction language flash risk not addressed with the same rigor as the dark-mode flash",
+      "location": "design.md §3 (prose on theme flash) vs #top-controls static aria-labels",
+      "problem": "The design carefully reasons about avoiding a dark-mode flash by running initTheme() synchronously first, but the static HTML's hardcoded French aria-labels on #top-controls buttons could be read by assistive tech before initLang()/applyTranslations() run for a returning non-French user, and the design never extends its own flash-avoidance guarantee to this case.",
+      "fix": "Add a sentence confirming initLang() runs immediately after initTheme(), before any possible user interaction, mirroring the existing dark-mode flash guarantee."
+    },
+    {
+      "id": 10,
+      "severity": "NIT",
+      "title": "#envelope-container p selector could use existing #envelope-text id for consistency",
+      "location": "design.md §4.8",
+      "problem": "The tag-descendant selector works today but is inconsistent with the project's existing ID-based styling convention, and the id already exists on the element.",
+      "fix": "Use #envelope-text { ... } instead of #envelope-container p { ... }."
+    },
+    {
+      "id": 11,
+      "severity": "NIT",
+      "title": "Confetti z-index note could clarify it's moot relative to hidden buttons",
+      "location": "design.md §4.4",
+      "problem": "z-index ordering versus .yes-btn/.no-btn is discussed but those buttons are already display:none by the time confetti fires, which the design doesn't call out explicitly.",
+      "fix": "Add a one-line note confirming this ordering is moot in practice since buttons are hidden before confetti spawns."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\lxrdf\\Desktop\\Valentine-Ask/.agents/tasks/design-review.md"
+}
